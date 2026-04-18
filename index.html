@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>É𝓵𝓪𝓷 𝓒𝓪𝓯é</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--card:#f4e1c1;
+--brown:#5c3b2e;
+--dark:#2d1b12;
+}
+
+/* BACKGROUND IMAGE */
+body{
+margin:0;
+font-family:'Lato',sans-serif;
+background:
+linear-gradient(rgba(0,0,0,0.6),rgba(0,0,0,0.6)),
+url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb')
+center/cover fixed;
+color:white;
+}
+
+/* NAV */
+nav{
+position:fixed;
+width:100%;
+background:#000000cc;
+padding:15px;
+text-align:center;
+z-index:1000;
+}
+nav a{
+color:white;
+margin:0 15px;
+text-decoration:none;
+}
+
+/* HERO */
+.hero{
+height:100vh;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+/* LOGO */
+.logo{
+width:130px;
+height:130px;
+border-radius:50%;
+overflow:hidden;
+border:6px solid #c69c6d;
+margin-bottom:15px;
+}
+.logo img{width:100%;}
+
+/* CHARACTER */
+.character{
+width:120px;
+animation:float 3s infinite;
+}
+@keyframes float{
+50%{transform:translateY(-10px);}
+}
+
+/* INFO GRID */
+.main-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:80px 8%;
+}
+
+/* CARDS */
+.card{
+background:rgba(255,255,255,0.9);
+color:#333;
+padding:20px;
+border-radius:20px;
+box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+/* MAP */
+.map iframe{
+width:100%;
+height:200px;
+border-radius:15px;
+border:none;
+}
+
+/* SECTION */
+section{
+padding:80px 8%;
+background:rgba(0,0,0,0.6);
+margin-top:40px;
+}
+
+/* GRID */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+/* ITEMS */
+.item{
+position:relative;
+overflow:hidden;
+border-radius:15px;
+cursor:pointer;
+}
+.item img{
+width:100%;
+height:250px;
+object-fit:cover;
+transition:.4s;
+}
+.item:hover img{
+transform:scale(1.1);
+}
+
+/* OVERLAY */
+.overlay{
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.7);
+color:white;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+opacity:0;
+transition:.3s;
+}
+.item:hover .overlay{opacity:1;}
+
+/* GALLERY */
+.gallery-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:15px;
+}
+.gallery-grid img{
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:10px;
+}
+
+/* CART */
+.cart{
+position:fixed;
+bottom:20px;
+right:20px;
+background:white;
+color:black;
+padding:15px;
+border-radius:10px;
+width:230px;
+}
+/* MENU ITEMS */
+.item{
+position:relative;
+overflow:hidden;
+border-radius:12px;
+cursor:pointer;
+}
+.item img{
+width:100%;
+height:250px;
+object-fit:cover;
+transition:.4s;
+}
+.item:hover img{
+transform:scale(1.1);
+filter:blur(1px);
+}
+
+/* OVERLAY */
+.overlay{
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.7);
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+opacity:0;
+transition:.3s;
+}
+.item:hover .overlay{
+opacity:1;
+}
+
+/* SECTION */
+section{
+padding:80px 8%;
+}
+
+h2{
+text-align:center;
+font-family:'Playfair Display',serif;
+margin-bottom:30px;
+}
+
+/* CART */
+.cart{
+position:fixed;
+bottom:20px;
+right:20px;
+background:white;
+padding:15px;
+border-radius:10px;
+width:240px;
+}
+.cart li{
+display:flex;
+justify-content:space-between;
+}
+.remove{
+color:red;
+cursor:pointer;
+}
+
+.coffee-container{
+display:flex;
+justify-content:center;
+margin-top:30px;
+}
+
+/* hide checkbox */
+#coffee-toggle{
+display:none;
+}
+
+/* MAIN SWITCH */
+.coffee{
+width:220px;
+height:90px;
+background:#e6d5c3;
+border-radius:50px;
+position:relative;
+cursor:pointer;
+box-shadow:inset 0 0 12px rgba(0,0,0,0.2);
+overflow:hidden;
+}
+
+/* moving track */
+.track{
+position:relative;
+width:100%;
+height:100%;
+}
+
+/* BEAN */
+.bean{
+width:45px;
+height:60px;
+background:#5c3a21;
+border-radius:50%;
+position:absolute;
+left:20px;
+top:15px;
+opacity:1;
+transition:0.5s ease;
+}
+
+.cup{
+width:55px;
+height:55px;
+background:white;
+border-radius:50%;
+position:absolute;
+right:20px;
+top:17px;
+opacity:0;
+transition:0.5s ease;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+box-shadow:0 0 15px rgba(255,200,150,0.4);
+}
+.cup::after{
+content:"";
+width:70%;
+height:70%;
+background:#5c3a21;
+border-radius:50%;
+position:absolute;
+bottom:5px;
+left:50%;
+transform:translateX(-50%);
+}
+/* STEAM */
+.steam{
+position:absolute;
+width:6px;
+height:18px;
+background:rgba(255,255,255,0.7);
+top:0px;
+border-radius:50%;
+opacity:0;
+animation:steam 2s infinite ease-in-out;
+}
+
+/* individual positions above cup */
+.steam1{ left:130px; top:-5px; }
+.steam2{ left:145px; top:-10px; animation-delay:0.3s; }
+.steam3{ left:160px; top:-5px; animation-delay:0.6s; }
+
+#coffee-toggle:checked + .coffee .steam{
+opacity:1;
+}
+.steam:nth-child(2){left:10px; animation-delay:0.3s;}
+.steam:nth-child(3){left:30px; animation-delay:0.6s;}
+
+@keyframes steam{
+0%{opacity:0; transform:translateY(0);}
+50%{opacity:1;}
+100%{opacity:0; transform:translateY(-25px);}
+}
+
+/* ===== TOGGLE ANIMATION ===== */
+
+/* ON = show cup, hide bean */
+#coffee-toggle:checked + .coffee .cup{
+opacity:1;
+transform:scale(1);
+}
+
+#coffee-toggle:checked + .coffee .bean{
+opacity:0;
+transform:scale(0.7);
+}
+
+/* OFF = show bean, hide cup */
+#coffee-toggle:not(:checked) + .coffee .bean{
+opacity:1;
+transform:scale(1);
+}
+
+#coffee-toggle:not(:checked) + .coffee .cup{
+opacity:0;
+transform:scale(0.7);
+}
+.testimonials-section {
+  text-align: center;
+  padding: 60px 20px;
+  background: #fff6f6; /* subtle background */
+  font-family: Arial, Helvetica, sans-serif;
+  color: #222;
+}
+.section-title{
+  letter-spacing:2px;
+  font-weight:800;
+  margin-bottom:10px;
+}
+.carousel{
+  position: relative;
+  max-width: 1000px;
+  margin: 30px auto 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.slides-wrapper{
+  overflow: hidden;
+  width: 100%;
+}
+.slides{
+  display: flex;
+  transition: transform 0.45s ease;
+  gap: 40px;
+  padding: 10px 20px;
+  justify-content:center;
+}
+.slide{
+  min-width: 300px;
+  max-width: 320px;
+  background: transparent;
+  text-align: center;
+}
+.avatar{
+  width:160px;
+  height:160px;
+  border-radius:50%;
+  object-fit:cover;
+  display:block;
+}
+.slide {
+  min-width: 100%;
+  flex-shrink: 0;
+  text-align: center;
+  padding: 20px;
+  box-sizing: border-box;
+}
+</style>
+</head>
+
+<body>
+<nav>
+<a href="#home">Home</a>
+<a href="#menu">Menu</a>
+<a href="#gallery">Gallery</a>
+<a href="#merch">Merch</a>
+<a href="game1.html" target="_blank">Game🫖</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="home">
+<div class="logo">
+<img src="https://cdn.creativefabrica.com/2023/07/06/Coffee-cup-vector-logo-design-Graphics-73817737-1.jpg">
+</div>
+<h1>É𝓵𝓪𝓷 𝓒𝓪𝓯é</h1>
+<p>𝖱𝖾𝖿𝗂𝗇𝖾𝖽 𝖢𝗈𝖿𝖿𝖾𝖾. 𝖤𝗅𝖾𝗏𝖺𝗍𝖾𝖽 𝖬𝗈𝗆𝖾𝗇𝗍𝗌.</p>
+
+  <img class="character" src="c:\Users\carla\Downloads\animationgif.gif">
+ <div class="coffee-container">
+
+<input type="checkbox" id="coffee-toggle">
+
+<label for="coffee-toggle" class="coffee">
+
+  <div class="track">
+    <div class="bean"></div>
+    <div class="cup"></div>
+
+<div class="steam steam1"></div>
+<div class="steam steam2"></div>
+<div class="steam steam3"></div>
+  
+  </div>
+
+</label>
+
+</div>
+</div>
+</label>
+</div>
+<!-- INFO -->
+<div class="main-grid">
+
+<div class="card">
+<h2>Visit Us</h2>
+<p>#35 Santa Rita Road, Corozal, Belize</p>
+<p>Mon–Sun: 7AM – 8PM</p>
+<p><em>"𝓕𝓸𝓵𝓵𝓸𝔀 𝔂𝓸𝓾𝓻 𝓱𝓮𝓪𝓻𝓽, 𝓽𝓪𝓴𝓮 𝓬𝓸𝓯𝓯𝓮𝓮 𝔀𝓲𝓽𝓱 𝔂𝓸𝓾."</em></p>
+
+<div class="map">
+<iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3785.9440829626633!2d-88.39249902504027!3d18.39539588267409!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8f5b9793dc2778b1%3A0x924bb119d16a7321!2sL%C3%A9%20Deliclassy!5e0!3m2!1sen!2sus!4v1776305897442!5m2!1sen!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+</div>
+
+<div class="card">
+<h2>Contact</h2>
+<p>📞 (501) 623-4567</p>
+<p>📧 hello@elancafeBz09.com</p>
+<p>📱 @elan_cafeBz09</p>
+<p>𝓐𝓽 𝓔𝓛𝓐𝓝, 𝔀𝓮 𝓭𝓸𝓷’𝓽 𝓳𝓾𝓼𝓽 𝓫𝓻𝓮𝔀 𝓬𝓸𝓯𝓯𝓮𝓮; 𝔀𝓮 𝓬𝓾𝓻𝓪𝓽𝓮 𝓶𝓸𝓶𝓮𝓷𝓽𝓼. 𝓔𝓿𝓮𝓻𝔂 𝓬𝓸𝓻𝓷𝓮𝓻 𝓸𝓯 𝓸𝓾𝓻 𝓼𝓹𝓪𝓬𝓮 𝓲𝓼 𝓭𝓮𝓼𝓲𝓰𝓷𝓮𝓭 𝓽𝓸 𝓫𝓮 𝓪 𝓬𝓪𝓷𝓿𝓪𝓼, 
+    𝓪𝓷𝓭 𝓮𝓿𝓮𝓻𝔂 𝓬𝓾𝓹 𝔀𝓮 𝓼𝓮𝓻𝓿𝓮 𝓲𝓼 𝓪 𝓶𝓪𝓼𝓽𝓮𝓻𝓹𝓲𝓮𝓬𝓮 𝓸𝓯 𝓯𝓵𝓪𝓿𝓸𝓻 𝓪𝓷𝓭 𝓯𝓵𝓪𝓲𝓻.  𝓞𝓾𝓻 𝓶𝓲𝓼𝓼𝓲𝓸𝓷 𝓱𝓪𝓼 𝓪𝓵𝔀𝓪𝔂𝓼 𝓫𝓮𝓮𝓷 𝓽𝓸 𝓫𝓵𝓮𝓷𝓭 𝓽𝓱𝓮 𝓮𝔁𝓽𝓻𝓪𝓸𝓻𝓭𝓲𝓷𝓪𝓻𝔂 𝔀𝓲𝓽𝓱 𝓽𝓱𝓮 𝓮𝓿𝓮𝓻𝔂𝓭𝓪𝔂.  
+    𝓦𝓱𝓮𝓽𝓱𝓮𝓻 𝔂𝓸𝓾’𝓻𝓮 𝓱𝓮𝓻𝓮 𝓯𝓸𝓻 𝓽𝓱𝓮 𝓲𝓬𝓸𝓷𝓲𝓬 𝓪𝓮𝓼𝓽𝓱𝓮𝓽𝓲𝓬𝓼, 𝓪 𝓹𝓮𝓻𝓯𝓮𝓬𝓽𝓵𝔂 𝓹𝓾𝓵𝓵𝓮𝓭 𝓮𝓼𝓹𝓻𝓮𝓼𝓼𝓸,  𝓸𝓻 𝓪 𝓼𝓵𝓲𝓬𝓮 𝓸𝓯 𝓸𝓾𝓻 𝓼𝓲𝓰𝓷𝓪𝓽𝓾𝓻𝓮 𝓬𝓪𝓴𝓮, 
+    𝔀𝓮 𝔀𝓪𝓷𝓽 𝔂𝓸𝓾 𝓽𝓸 𝓵𝓮𝓪𝓿𝓮 𝓯𝓮𝓮𝓵𝓲𝓷𝓰 𝓲𝓷𝓼𝓹𝓲𝓻𝓮𝓭.  "𝓛𝓲𝓯𝓮 𝓲𝓼 𝓽𝓸𝓸 𝓼𝓱𝓸𝓻𝓽 𝓯𝓸𝓻 𝓸𝓻𝓭𝓲𝓷𝓪𝓻𝔂 𝓬𝓸𝓯𝓯𝓮𝓮. 𝓢𝓾𝓻𝓻𝓸𝓾𝓷𝓭 𝔂𝓸𝓾𝓻𝓼𝓮𝓵𝓯 𝔀𝓲𝓽𝓱 𝓫𝓮𝓪𝓾𝓽𝔂, 
+     𝓼𝓲𝓹 𝓸𝓷 𝓼𝓸𝓶𝓮𝓽𝓱𝓲𝓷𝓰 𝓼𝓹𝓮𝓬𝓽𝓪𝓬𝓾𝓵𝓪𝓻, 𝓪𝓷𝓭 𝓵𝓮𝓽 𝓮𝓿𝓮𝓻𝔂 𝓶𝓸𝓶𝓮𝓷𝓽 𝓫𝓮 𝓹𝓲𝓬𝓽𝓾𝓻𝓮-𝓹𝓮𝓻𝓯𝓮𝓬𝓽." - 𝓦𝓲𝓽𝓱 𝓵𝓸𝓿𝓮 𝓪𝓷𝓭 𝓵𝓪𝓽𝓽𝓮 𝓪𝓻𝓽, 𝓔𝓵𝓪𝓷 𝓣𝓮𝓪𝓶</p>
+</div>
+
+<div class="card">
+<h2>Special Notes</h2>
+<p>50% OFF Selected Drinks</p>
+<p>Bring a friend → Free dessert</p>
+<p>Dear Loving customer,Elan Merch are sold ONLY on ELAN CAFE Premises......</p>
+</div>
+
+</div>
+
+<!-- MENU -->
+<section id="menu">
+
+<h2>☕ Drinks</h2>
+<div class="grid">
+
+<div class="item" onclick="addToCart('Espresso',4.5)">
+<img src="https://sumatocoffee.com/cdn/shop/articles/espresso_d93cf1fb-0d4d-4da2-877f-c8226560ea4a.png">
+<div class="overlay"><h3>Espresso</h3><p>$4.50</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Latte',5.75)">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkFvE1f8co_MopSKmpTNpq-gkHAjAmxGaP6Q&s">
+<div class="overlay"><h3>Latte</h3><p>$5.75</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Cappuccino',5.5)">
+<img src="https://www.acouplecooks.com/wp-content/uploads/2021/12/Mocha-Cappuccino-004.jpg">
+<div class="overlay"><h3>Cappuccino</h3><p>$5.50</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Americano',4.75)">
+<img src="https://www.gourmetkava.cz/modules/ph_simpleblog/featured/82.jpg">
+<div class="overlay"><h3>Americano</h3><p>$4.75</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Mocha',5.25)">
+<img src="https://gatherforbread.com/wp-content/uploads/2014/10/Dark-Chocolate-Mocha-1.jpg">
+<div class="overlay"><h3>Mocha</h3><p>$5.25</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Caramel Macchiato',5)">
+<img src="https://bakingmischief.com/wp-content/uploads/2016/01/better-than-starbucks-caramel-macchiato-photo.jpg">
+<div class="overlay"><h3>Caramel Macchiato</h3><p>$5.00</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Flat White',4.8)">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQfx85IdHDbJwVbDunUZBdn0EkJJiBM8KVs_g&s">
+<div class="overlay"><h3>Flat White</h3><p>$4.80</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Cold Brew',4.25)">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT116wHqWZcj-V5R5ysue8exf2n2ewy1ZTOfA&s">
+<div class="overlay"><h3>Cold Brew</h3><p>$4.25</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Affogato',6.5)">
+<img src="https://www.thespruceeats.com/thmb/5PcCBEaUd1U1eFxfcKKPLVnZzfA=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/affogato-4776668-hero-08-40d7a68d12ba46f48eaea3c43aba715c.jpg">
+<div class="overlay"><h3>Affogato</h3><p>$6.50</p></div>
+</div>
+
+</div>
+
+<h2>🥐 Élan Bites</h2>
+<div class="grid">
+
+<div class="item" onclick="addToCart('Croissant',3.95)">
+<img src="https://images.ricardocuisine.com/services/recipes/croissant1.jpg">
+<div class="overlay"><h3>Butter Croissant</h3><p>$3.95</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Avocado Toast',6.25)">
+<img src="https://www.jessicagavin.com/wp-content/uploads/2020/07/avocado-toast-20-1200.jpg">
+<div class="overlay"><h3>Avocado Toast</h3><p>$6.25</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Blueberry Muffin',4.25)">
+<img src="https://www.glorioustreats.com/wp-content/uploads/2024/07/easy-blueberry-muffins-square.jpeg">
+<div class="overlay"><h3>Blueberry Muffin</h3><p>$4.25</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Spinach Quiche',8.5)">
+<img src="https://images.immediate.co.uk/production/volatile/sites/30/2022/09/Spinatquiche-mit-Feta-2-5a65830.jpg?quality=90&resize=708,643">
+<div class="overlay"><h3>Spinach Quiche</h3><p>$8.50</p></div>
+</div>
+
+<div class="item" onclick="addToCart('Cheesecake',7)">
+<img src="https://bakewithshivesh.com/wp-content/uploads/2023/02/photo-output-1-scaled.jpg">
+<div class="overlay"><h3>Cheesecake</h3><p>$7.00</p></div>
+</div>
+
+</div>
+
+</section>
+
+<section id="gallery">
+<h2>𝓒𝓸𝔃𝔂 𝓐𝓽𝓶𝓸𝓼𝓹𝓱𝓮𝓻𝓮</h2>
+
+<div class="gallery-grid">
+<img src="https://i.ytimg.com/vi/k4Tlg31bNHA/hq720.jpg">
+<img src="https://cdn.shopify.com/s/files/1/0684/1407/9212/files/Screenshot_2024-09-13_at_9.22.31_AM_480x480.png">
+<img src="https://espresso-works.com/cdn/shop/articles/espresso-works-blog-coffee-101-robusta-coffee-1.jpg">
+<img src="https://dynamic-media-cdn.tripadvisor.com/media/photo-o/1c/7a/53/1b/disfruta-de-nuestra-terraza.jpg">
+<img src="https://images.stockcake.com/public/0/2/6/026e0b98-abbd-42d1-b813-bcad9f62dc81_large/barista-serving-coffee-stockcake.jpg">
+<img src="https://www.shutterstock.com/image-photo/barista-making-coffee-stylish-shop-600nw-2528685933.jpg">
+</div>
+
+<section id="merch">
+<h2>Élan Merch</h2>
+
+<div class="grid">
+
+<div class="item">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR75NiI7DY8t0NKqInhblmDuJqjGfbl-zhxFQ&s">
+<div class="overlay"><h3>Ceramic Mug</h3><p>$15</p></div>
+</div>
+
+<div class="item">
+<img src="https://alphabetbags.com/cdn/shop/files/make-coffee-a-priority-coffee-lovers-canvas-bag-alphabet-bags-6_900x.jpg?v=1725612357">
+<div class="overlay"><h3>Tote Bag</h3><p>$10</p></div>
+</div>
+
+<div class="item">
+<img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkpsx8uTgaFG8Tr3ewR3d-4AHluEYtxyZJOQ&s">
+<div class="overlay"><h3>Beans Pack</h3><p>$18</p></div>
+</div>
+
+<div class="item">
+<img src="https://m.media-amazon.com/images/I/71UYlVpDH7L.jpg">
+<div class="overlay"><h3>French Press</h3><p>$45</p></div>
+</div>
+
+<div class="item">
+<img src="https://i8.amplience.net/i/jpl/jd_781023_a">
+<div class="overlay"><h3> Hoodie</h3><p>$25</p></div>
+</div>
+
+<div class="item">
+<img src="https://eveen.pk/cdn/shop/files/0C8C9A0C-3005-4EBB-A779-B3DC2EA63ABF.jpg?v=1748704576&width=1200">
+<div class="overlay"><h3>Tumbler</h3><p>$20</p></div>
+</div>
+<section class="testimonials-section" id="testimonials">
+  <h2 class="section-title">TESTIMONIALS</h2>
+  <div class="carousel">
+    <button class="nav prev" aria-label="Previous">&#10094;</button>
+    <div class="slides-wrapper">
+      <div class="slides">
+        <article class="slide">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5OfHsFY3Reg5PIhTm0Vs_zcdZnh4saVbcEA&s" alt="Sarah" class="avatar">
+          <h3>Sarah Johnson</h3>
+          <p class="quote">"Loved it  Will order again!"</p>
+        </article>
+        <article class="slide">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqJXNgR7nzgbQCfkbqOWg75aa3T8_7j_lZtxqdlQD_GQ&s" alt="James" class="avatar">
+          <h3>James Wilson</h3>
+          <p class="quote">"Great espresso blend!"</p>
+        </article>
+        <article class="slide">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyB1gyzQKnPnYVRFafYwfrISUtIvPByT_Jtg&s" alt="Michael" class="avatar">
+          <h3>Michael Brown</h3>
+          <p class="quote">"Fantastic mocha...."</p>
+        </article>
+      </div>
+    </div>
+    <button class="nav next" aria-label="Next">&#10095;</button>
+  </div>
+
+  <div class="dots" aria-hidden="false"></div>
+
+</section>
+<!-- CART -->
+<div class="cart">
+<h3>🛒 Cart</h3>
+
+<ul id="cartItems"></ul>
+
+<p>Total: $<span id="total">0</span></p>
+
+<button onclick="checkout()" style="
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  background:#5c3b2e;
+  color:white;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+">
+  Buy / Checkout
+</button>
+
+</div>
+<script>
+let total = 0;
+
+function addToCart(name, price) {
+  let list = document.getElementById("cartItems");
+  let li = document.createElement("li");
+
+  li.innerHTML = `${name} - $${price} 
+    <span class="remove" onclick="removeItem(this, ${price})">x</span>`;
+
+  list.appendChild(li);
+
+  total += price;
+  updateTotal();
+}
+
+function removeItem(el, price) {
+  el.parentElement.remove();
+  total -= price;
+  updateTotal();
+}
+
+function updateTotal() {
+  document.getElementById("total").textContent = total.toFixed(2);
+}
+
+function checkout() {
+  let list = document.getElementById("cartItems");
+
+  if (list.children.length === 0) {
+    alert("Your cart is empty!");
+    return;
+  }
+
+  // build fake receipt
+  let items = "";
+  for (let i = 0; i < list.children.length; i++) {
+    items += "- " + list.children[i].innerText.replace("x", "") + "\n";
+  }
+
+  let orderId = "ELAN-" + Math.floor(Math.random() * 1000000);
+
+  let receipt = `
+🧾 ÉLAN CAFÉ PURCHASE ORDER
+----------------------------
+Order ID: ${orderId}
+
+Items:
+${items}
+
+Total Paid: $${total.toFixed(2)}
+
+Status: PAID ✔️
+Thank you for visiting Élan Café ☕
+  `;
+
+  alert(receipt);
+
+  // clear cart after purchase
+  list.innerHTML = "";
+  total = 0;
+  updateTotal();
+}
+</script>
+
+
+<script>
+(function(){
+  const slidesContainer = document.querySelector('.slides');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.querySelector('.nav.prev');
+  const nextBtn = document.querySelector('.nav.next');
+  const dotsContainer = document.querySelector('.dots');
+
+  let perView = 1;
+  let index = 0;
+
+  function buildDots(){
+    dotsContainer.innerHTML = '';
+    const pages = Math.ceil(slides.length / perView);
+
+    for(let i = 0; i < pages; i++){
+      const btn = document.createElement('button');
+      btn.dataset.page = i;
+
+      if(i === 0) btn.classList.add('active');
+
+      btn.addEventListener('click', () => {
+        goToPage(i);
+      });
+
+      dotsContainer.appendChild(btn);
+    }
+  }
+
+  function update(){
+    const maxIndex = slides.length - 1;
+
+    if(index < 0) index = 0;
+    if(index > maxIndex) index = maxIndex;
+
+    const slideWidth = slides[0].getBoundingClientRect().width + 20;
+    const offset = index * slideWidth;
+
+    slidesContainer.style.transform = `translateX(-${offset}px)`;
+
+    // Update dots
+    document.querySelectorAll('.dots button').forEach(b => b.classList.remove('active'));
+    const activeDot = document.querySelector(`.dots button[data-page="${index}"]`);
+    if(activeDot) activeDot.classList.add('active');
+  }
+
+  function goToPage(page){
+    index = page;
+    update();
+  }
+
+  // Buttons
+  nextBtn.addEventListener('click', () => {
+    index++;
+    update();
+  });
+
+  prevBtn.addEventListener('click', () => {
+    index--;
+    update();
+  });
+
+  // Init
+  buildDots();
+  update();
+
+})();
+</script>
+</body>
+</html>

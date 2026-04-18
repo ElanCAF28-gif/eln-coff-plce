@@ -1,0 +1,706 @@
+
+     <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brew & Bloom ☕</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: linear-gradient(180deg, #5ab4e0 0%, #f7d9b0 100%);
+      transition: background 3s ease;
+    }
+
+    /* ── Clouds ── */
+    .clouds { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .cloud {
+      position: absolute;
+      font-size: 2.5rem;
+      opacity: 0.7;
+      animation: floatCloud linear infinite;
+    }
+    @keyframes floatCloud {
+      from { transform: translateX(-120px); }
+      to   { transform: translateX(110vw); }
+    }
+
+    /* ── Particle ── */
+    .particle {
+      position: fixed;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 999;
+      animation: burst 0.9s ease-out forwards;
+    }
+    @keyframes burst {
+      0%   { opacity: 1; transform: translate(0,0) scale(1); }
+      100% { opacity: 0; transform: var(--end-pos) scale(0); }
+    }
+
+    /* ── Phone card ── */
+    #game-card {
+      position: relative;
+      width: 380px;
+      min-height: 720px;
+      border-radius: 2.5rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(160deg, #fff9f0 0%, #fdf0e8 100%);
+      border: 3px solid #f0d0b0;
+      box-shadow: 0 30px 60px rgba(180,100,60,0.25), inset 0 1px 0 rgba(255,255,255,0.8);
+      z-index: 1;
+      animation: cardIn 0.4s ease-out;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── Header ── */
+    #header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 12px;
+      background: linear-gradient(90deg, #d4845a 0%, #c06840 100%);
+    }
+    #header .title { font-family: 'Noto Serif', serif; font-size: 1.25rem; font-weight: 700; color: #fff; }
+    #header .sub   { font-size: 0.7rem; color: #ffe0cc; margin-top: 2px; }
+    #hud { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+    #hearts span { font-size: 1.1rem; transition: opacity 0.3s; }
+    #hearts span.lost { opacity: 0.2; }
+    #score-display { font-size: 0.8rem; font-weight: 700; color: #fff; }
+
+    /* ── Café scene ── */
+    #scene {
+      position: relative;
+      margin: 8px 16px 0;
+      border-radius: 1rem;
+      overflow: hidden;
+      height: 180px;
+      background: linear-gradient(180deg, #ffe4c4 0%, #ffd4a0 100%);
+      border: 2px solid #e8c080;
+      flex-shrink: 0;
+    }
+    .window-pane-v {
+      position: absolute; top: 0; left: 50%; width: 2px; height: 100%;
+      background: rgba(230,190,120,0.5); transform: translateX(-50%);
+    }
+    .window-pane-h {
+      position: absolute; top: 50%; left: 0; width: 100%; height: 2px;
+      background: rgba(230,190,120,0.5); transform: translateY(-50%);
+    }
+    #plant-l { position: absolute; bottom: 4px; left: 8px;  font-size: 1.8rem; }
+    #plant-r { position: absolute; bottom: 4px; right: 8px; font-size: 1.8rem; }
+    #counter-bar {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 20px; border-radius: 0 0 1rem 1rem;
+      background: linear-gradient(90deg, #c8845a, #d4945a, #c8845a);
+    }
+    #customers-area {
+      position: absolute; bottom: 24px; left: 32px; right: 32px;
+      display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* ── Customer ── */
+    .customer {
+      display: flex; flex-direction: column; align-items: center;
+      cursor: pointer; position: relative;
+      animation: customerIn 0.35s ease-out;
+      transition: transform 0.15s;
+    }
+    .customer:hover { transform: scale(1.12); }
+    .customer:active { transform: scale(0.95); }
+    @keyframes customerIn {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .customer.leaving {
+      animation: customerOut 0.4s ease-in forwards;
+      pointer-events: none;
+    }
+    @keyframes customerOut {
+      to { opacity: 0; transform: translateY(-20px) scale(1.3); }
+    }
+    .customer.wrong {
+      animation: shake 0.4s ease forwards;
+      pointer-events: none;
+    }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-6px) rotate(-5deg); }
+      75%      { transform: translateX(6px)  rotate(5deg); }
+    }
+
+    .speech-bubble {
+      position: absolute;
+      top: -32px; left: 50%; transform: translateX(-50%);
+      font-size: 0.65rem; font-weight: 700; white-space: nowrap;
+      padding: 3px 8px; border-radius: 10px;
+      animation: bob 1.5s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(-3px); }
+    }
+    .customer-emoji { font-size: 2rem; line-height: 1; }
+    .timer-bar-wrap {
+      width: 32px; height: 4px; background: #e0e0e0;
+      border-radius: 2px; margin-top: 3px; overflow: hidden;
+    }
+    .timer-bar { height: 100%; border-radius: 2px; transition: width 0.1s linear, background 0.3s; }
+
+    /* ── Content area ── */
+    #content {
+      flex: 1; display: flex; flex-direction: column;
+      padding: 10px 16px 16px; gap: 12px;
+    }
+
+    /* ── Screens ── */
+    .screen { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; gap: 18px; }
+    .screen.hidden { display: none; }
+
+    /* Idle */
+    #idle-cup { font-size: 4.5rem; animation: cupWiggle 2s ease-in-out infinite; }
+    @keyframes cupWiggle {
+      0%,100% { transform: rotate(0deg) scale(1); }
+      25%      { transform: rotate(-10deg) scale(1.1); }
+      75%      { transform: rotate(10deg) scale(1.1); }
+    }
+    .idle-title { font-family: 'Noto Serif', serif; font-size: 1.5rem; font-weight: 700; color: #7b4f2e; text-align: center; }
+    .idle-sub   { font-size: 0.8rem; color: #b07040; text-align: center; margin-top: 4px; }
+    .how-to { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .how-box {
+      background: #fffbf4; border: 1px solid #f0d8b0; border-radius: 14px;
+      padding: 10px 8px; text-align: center; font-size: 0.7rem; color: #8b5e30;
+    }
+    .how-box .icon { font-size: 1.2rem; margin-bottom: 4px; }
+    .how-box strong { display: block; font-size: 0.72rem; }
+
+    /* Playing */
+    #combo-msg {
+      text-align: center; font-weight: 700; font-size: 0.85rem; color: #c06820;
+      height: 20px; transition: opacity 0.3s;
+    }
+    .section-label { font-size: 0.7rem; font-weight: 700; color: #b06030; margin-bottom: 6px; }
+
+    #order-queue { display: flex; gap: 8px; flex-wrap: wrap; min-height: 36px; }
+    .order-chip {
+      display: flex; align-items: center; gap: 4px;
+      padding: 4px 10px; border-radius: 12px;
+      font-size: 0.7rem; font-weight: 700;
+      animation: chipIn 0.25s ease-out;
+    }
+    @keyframes chipIn { from { opacity:0; transform:scale(0); } to { opacity:1; transform:scale(1); } }
+    .no-orders { font-size: 0.72rem; color: #cba060; font-style: italic; }
+
+    #drink-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .drink-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 12px; border-radius: 18px; border: 2px solid;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700; font-size: 0.85rem;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .drink-btn:hover  { transform: scale(1.04); }
+    .drink-btn:active { transform: scale(0.95); }
+    .drink-btn .drink-emoji { font-size: 1.3rem; }
+    .drink-btn .check { margin-left: auto; font-size: 0.7rem; }
+
+    #hint-bar {
+      text-align: center; font-size: 0.72rem; border-radius: 12px;
+      padding: 8px 12px; background: #fff5eb; color: #b06030;
+    }
+
+    /* Game over */
+    #over-cup { font-size: 3.8rem; animation: overShake 0.5s ease 0.2s; }
+    @keyframes overShake {
+      0%,100% { transform: rotate(0); }
+      25%      { transform: rotate(-15deg); }
+      75%      { transform: rotate(15deg); }
+    }
+    .over-title { font-family: 'Noto Serif', serif; font-size: 1.5rem; font-weight: 700; color: #7b4f2e; }
+    #score-box {
+      background: #fff5eb; border: 2px solid #f0c890; border-radius: 18px;
+      padding: 20px 40px; text-align: center;
+    }
+    #score-box .label { font-size: 0.8rem; color: #b07040; margin-bottom: 4px; }
+    #final-score { font-size: 2.8rem; font-weight: 800; color: #c06840; }
+    #score-rank  { font-size: 0.75rem; color: #c08040; margin-top: 4px; }
+
+    /* Big button */
+    .big-btn {
+      width: 100%; padding: 16px; border-radius: 18px; border: none;
+      background: linear-gradient(135deg, #d4845a 0%, #c06840 100%);
+      color: #fff; font-family: 'Montserrat', sans-serif;
+      font-size: 1.05rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 6px 20px rgba(192,104,64,0.35);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .big-btn:hover  { transform: scale(1.03); box-shadow: 0 8px 24px rgba(192,104,64,0.45); }
+    .big-btn:active { transform: scale(0.97); }
+
+    /* ── Footer ── */
+    #footer {
+      display: flex; justify-content: center; gap: 14px;
+      padding: 10px 0 16px; font-size: 1.2rem;
+      border-top: 1px solid #f0d0b0;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Clouds -->
+<div class="clouds" id="clouds"></div>
+
+<!-- Game Card -->
+<div id="game-card">
+
+  <!-- Header -->
+  <div id="header">
+    <div>
+      <div class="title">☕ Brew &amp; Bloom</div>
+      <div class="sub">Cozy Café</div>
+    </div>
+    <div id="hud" style="display:none">
+      <div id="hearts">
+        <span>❤️</span><span>❤️</span><span>❤️</span>
+      </div>
+      <div id="score-display">✨ 0 pts</div>
+    </div>
+  </div>
+
+  <!-- Scene -->
+  <div id="scene">
+    <div class="window-pane-v"></div>
+    <div class="window-pane-h"></div>
+    <div id="plant-l">🪴</div>
+    <div id="plant-r">🌷</div>
+    <div id="customers-area"></div>
+    <div id="counter-bar"></div>
+  </div>
+
+  <!-- Content -->
+  <div id="content">
+
+    <!-- IDLE screen -->
+    <div id="screen-idle" class="screen">
+      <div id="idle-cup">☕</div>
+      <div>
+        <div class="idle-title">Brew &amp; Bloom</div>
+        <div class="idle-sub">Serve cute customers their fav drinks!</div>
+      </div>
+      <div class="how-to">
+        <div class="how-box"><div class="icon">🎯</div>Tap a drink<strong>then a customer</strong></div>
+        <div class="how-box"><div class="icon">⏱️</div>Be quick!<strong>3 misses = over</strong></div>
+      </div>
+      <button class="big-btn" onclick="startGame()">Start Serving ✨</button>
+    </div>
+
+    <!-- PLAYING screen -->
+    <div id="screen-play" class="screen hidden" style="justify-content:flex-start; gap:10px;">
+      <div id="combo-msg"></div>
+      <div style="width:100%">
+        <div class="section-label">Waiting orders</div>
+        <div id="order-queue"><span class="no-orders">No one yet...</span></div>
+      </div>
+      <div style="width:100%">
+        <div class="section-label">Select a drink to serve</div>
+        <div id="drink-grid"></div>
+      </div>
+      <div id="hint-bar">Pick a drink above, then tap a customer in the window ☝️</div>
+    </div>
+
+    <!-- GAME OVER screen -->
+    <div id="screen-over" class="screen hidden">
+      <div id="over-cup">😿</div>
+      <div class="over-title">Café Closed!</div>
+      <div id="score-box">
+        <div class="label">Final Score</div>
+        <div id="final-score">0</div>
+        <div id="score-rank"></div>
+      </div>
+      <button class="big-btn" onclick="startGame()">Try Again 🔄</button>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div id="footer">🌸 ☕ 🍪 🌿 🍰</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+const DRINKS = {
+  latte:  { label:"Latte",  emoji:"☕", color:"#c8845a", bg:"#fff0e6" },
+  matcha: { label:"Matcha", emoji:"🍵", color:"#5a8c5a", bg:"#e6f5e6" },
+  cocoa:  { label:"Cocoa",  emoji:"🍫", color:"#7b4f2e", bg:"#f5ede6" },
+  tea:    { label:"Tea",    emoji:"🫖", color:"#d4a84b", bg:"#fdf6e3" },
+};
+const DRINK_KEYS   = Object.keys(DRINKS);
+const CUST_EMOJIS  = ["🐱","🐻","🐰","🐸","🦊","🐧","🐨","🐹"];
+const PART_COLORS  = ["#f9c6d0","#fde9c0","#c9e6c9","#c6dff9","#e8c6f9"];
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let gameState     = "idle";   // idle | playing | gameover
+let score         = 0;
+let hearts        = 3;
+let combo         = 0;
+let selectedDrink = null;
+let customers     = [];       // { id, emoji, order, timeLeft, maxTime, el }
+let custIdCounter = 0;
+let tickInterval  = null;
+let spawnInterval = null;
+let dayTime       = 0;        // 0-100
+
+// ══════════════════════════════════════════
+//  CLOUDS
+// ══════════════════════════════════════════
+(function spawnClouds() {
+  const wrap = document.getElementById("clouds");
+  [0,1,2,3].forEach(i => {
+    const c = document.createElement("div");
+    c.className = "cloud";
+    c.textContent = "☁️";
+    c.style.top = `${8 + i * 9}%`;
+    c.style.animationDuration = `${28 + i * 9}s`;
+    c.style.animationDelay = `${-i * 7}s`;
+    wrap.appendChild(c);
+  });
+})();
+
+// ══════════════════════════════════════════
+//  SCREENS
+// ══════════════════════════════════════════
+function showScreen(name) {
+  ["idle","play","over"].forEach(n => {
+    document.getElementById(`screen-${n}`).classList.toggle("hidden", n !== name);
+  });
+}
+
+// ══════════════════════════════════════════
+//  HUD
+// ══════════════════════════════════════════
+function updateHud() {
+  document.getElementById("score-display").textContent = `✨ ${score} pts`;
+  const spans = document.getElementById("hearts").querySelectorAll("span");
+  spans.forEach((s, i) => s.classList.toggle("lost", i >= hearts));
+}
+
+// ══════════════════════════════════════════
+//  DRINK BUTTONS
+// ══════════════════════════════════════════
+function buildDrinkButtons() {
+  const grid = document.getElementById("drink-grid");
+  grid.innerHTML = "";
+  DRINK_KEYS.forEach(key => {
+    const d = DRINKS[key];
+    const btn = document.createElement("button");
+    btn.className = "drink-btn";
+    btn.id = `drink-btn-${key}`;
+    btn.style.borderColor = d.color;
+    btn.style.background  = d.bg;
+    btn.style.color       = d.color;
+    btn.innerHTML = `<span class="drink-emoji">${d.emoji}</span><span>${d.label}</span><span class="check" style="display:none">✓</span>`;
+    btn.addEventListener("click", () => selectDrink(key));
+    grid.appendChild(btn);
+  });
+}
+
+function selectDrink(key) {
+  selectedDrink = (selectedDrink === key) ? null : key;
+  DRINK_KEYS.forEach(k => {
+    const btn = document.getElementById(`drink-btn-${k}`);
+    const d   = DRINKS[k];
+    const active = (k === selectedDrink);
+    btn.style.background = active ? d.color : d.bg;
+    btn.style.color      = active ? "#fff"  : d.color;
+    btn.style.boxShadow  = active ? `0 4px 14px ${d.color}66` : "none";
+    btn.querySelector(".check").style.display = active ? "inline" : "none";
+  });
+  const hint = document.getElementById("hint-bar");
+  if (selectedDrink) {
+    const d = DRINKS[selectedDrink];
+    hint.textContent = `Now tap a customer to serve ${d.emoji} ${d.label}!`;
+  } else {
+    hint.textContent = "Pick a drink above, then tap a customer in the window ☝️";
+  }
+}
+
+// ══════════════════════════════════════════
+//  ORDER QUEUE CHIPS
+// ══════════════════════════════════════════
+function updateOrderQueue() {
+  const queue = document.getElementById("order-queue");
+  queue.innerHTML = "";
+  const waiting = customers.filter(c => c.status === "waiting");
+  if (waiting.length === 0) {
+    queue.innerHTML = `<span class="no-orders">No one yet...</span>`;
+    return;
+  }
+  waiting.forEach(c => {
+    const d   = DRINKS[c.order];
+    const chip = document.createElement("div");
+    chip.className = "order-chip";
+    chip.style.background   = d.bg;
+    chip.style.border       = `1.5px solid ${d.color}`;
+    chip.style.color        = d.color;
+    chip.innerHTML = `${c.emoji} ${d.emoji}`;
+    queue.appendChild(chip);
+  });
+}
+
+// ══════════════════════════════════════════
+//  CUSTOMERS
+// ══════════════════════════════════════════
+function createCustomer() {
+  const emojiIdx = Math.floor(Math.random() * CUST_EMOJIS.length);
+  const orderKey = DRINK_KEYS[Math.floor(Math.random() * DRINK_KEYS.length)];
+  const maxTime  = Math.max(12000 - score * 180, 5000);
+  return {
+    id:       ++custIdCounter,
+    emoji:    CUST_EMOJIS[emojiIdx],
+    order:    orderKey,
+    timeLeft: maxTime,
+    maxTime,
+    status:   "waiting",
+    el:       null,
+  };
+}
+
+function renderCustomer(cust) {
+  const area = document.getElementById("customers-area");
+  const d    = DRINKS[cust.order];
+
+  const wrap = document.createElement("div");
+  wrap.className = "customer";
+  wrap.id = `cust-${cust.id}`;
+  wrap.innerHTML = `
+    <div class="speech-bubble" style="background:${d.bg};border:1.5px solid ${d.color};color:${d.color};">
+      ${d.emoji} ${d.label}
+    </div>
+    <div class="customer-emoji">${cust.emoji}</div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="tbar-${cust.id}" style="width:100%;background:#5cb85c;"></div></div>
+  `;
+  wrap.addEventListener("click", () => serveCustomer(cust.id, wrap));
+  area.appendChild(wrap);
+  cust.el = wrap;
+}
+
+function removeCustomerEl(cust, cls) {
+  if (!cust.el) return;
+  cust.el.classList.add(cls);
+  setTimeout(() => { cust.el && cust.el.remove(); cust.el = null; }, 450);
+}
+
+function spawnCustomer() {
+  if (gameState !== "playing") return;
+  const waiting = customers.filter(c => c.status === "waiting");
+  if (waiting.length >= 4) return;
+  const c = createCustomer();
+  customers.push(c);
+  renderCustomer(c);
+  updateOrderQueue();
+}
+
+// ══════════════════════════════════════════
+//  SERVE
+// ══════════════════════════════════════════
+function serveCustomer(id, el) {
+  if (!selectedDrink || gameState !== "playing") return;
+  const cust = customers.find(c => c.id === id && c.status === "waiting");
+  if (!cust) return;
+
+  spawnParticles(el);
+
+  if (cust.order === selectedDrink) {
+    // Correct!
+    const timeBonus = Math.floor((cust.timeLeft / cust.maxTime) * 10);
+    score += 10 + timeBonus;
+    combo++;
+    if (combo >= 3) showCombo(combo);
+    cust.status = "served";
+    removeCustomerEl(cust, "leaving");
+  } else {
+    // Wrong!
+    combo = 0;
+    cust.status = "missed";
+    removeCustomerEl(cust, "wrong");
+    loseHeart();
+  }
+  updateHud();
+  updateOrderQueue();
+}
+
+// ══════════════════════════════════════════
+//  HEARTS
+// ══════════════════════════════════════════
+function loseHeart() {
+  hearts = Math.max(0, hearts - 1);
+  updateHud();
+  if (hearts <= 0) endGame();
+}
+
+// ══════════════════════════════════════════
+//  COMBO
+// ══════════════════════════════════════════
+let comboTimeout = null;
+function showCombo(n) {
+  const el = document.getElementById("combo-msg");
+  el.textContent = `${n}x COMBO! ✨`;
+  el.style.opacity = "1";
+  clearTimeout(comboTimeout);
+  comboTimeout = setTimeout(() => { el.style.opacity = "0"; }, 1400);
+}
+
+// ══════════════════════════════════════════
+//  PARTICLES
+// ══════════════════════════════════════════
+function spawnParticles(el) {
+  const rect = el.getBoundingClientRect();
+  const cx   = rect.left + rect.width / 2;
+  const cy   = rect.top  + rect.height / 2;
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+    const dx = (Math.random() - 0.5) * 130;
+    const dy = (Math.random() - 0.5) * 130;
+    p.style.setProperty("--end-pos", `translate(${dx}px, ${dy}px)`);
+    p.style.left       = `${cx}px`;
+    p.style.top        = `${cy}px`;
+    p.style.background = PART_COLORS[Math.floor(Math.random() * PART_COLORS.length)];
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 950);
+  }
+}
+
+// ══════════════════════════════════════════
+//  TICK (100ms)
+// ══════════════════════════════════════════
+function tick() {
+  // Advance sky
+  dayTime = Math.min(dayTime + 0.25, 100);
+  const t  = dayTime / 100;
+  const hTop = Math.round(200 + t * 20);   // hue top: blue → warm
+  const lTop = Math.round(55  + t * 5);    // lightness
+  const hBot = Math.round(40  - t * 5);
+  document.body.style.background =
+    `linear-gradient(180deg, hsl(${hTop},70%,${lTop}%) 0%, hsl(${hBot},80%,${75 - t*15}%) 100%)`;
+
+  // Tick customer timers
+  const nowMissed = [];
+  customers.forEach(c => {
+    if (c.status !== "waiting") return;
+    c.timeLeft -= 100;
+    // Update timer bar
+    const bar = document.getElementById(`tbar-${c.id}`);
+    if (bar) {
+      const pct = Math.max(0, c.timeLeft / c.maxTime);
+      bar.style.width = `${pct * 100}%`;
+      bar.style.background = pct > 0.5 ? "#5cb85c" : pct > 0.25 ? "#f0ad4e" : "#d9534f";
+    }
+    if (c.timeLeft <= 0) {
+      c.status = "missed";
+      nowMissed.push(c);
+    }
+  });
+
+  // Handle newly missed
+  if (nowMissed.length > 0) {
+    nowMissed.forEach(c => removeCustomerEl(c, "wrong"));
+    hearts = Math.max(0, hearts - nowMissed.length);
+    combo  = 0;
+    updateHud();
+    updateOrderQueue();
+    if (hearts <= 0) { endGame(); return; }
+  }
+
+  // Clean up resolved customers
+  customers = customers.filter(c => c.status === "waiting" || c.el);
+}
+
+// ══════════════════════════════════════════
+//  GAME FLOW
+// ══════════════════════════════════════════
+function startGame() {
+  // Reset
+  score         = 0;
+  hearts        = 3;
+  combo         = 0;
+  selectedDrink = null;
+  dayTime       = 0;
+  custIdCounter = 0;
+
+  // Clear customers
+  customers.forEach(c => c.el && c.el.remove());
+  customers = [];
+  document.getElementById("customers-area").innerHTML = "";
+  document.getElementById("combo-msg").textContent = "";
+  document.getElementById("combo-msg").style.opacity = "0";
+
+  // Stop old loops
+  clearInterval(tickInterval);
+  clearInterval(spawnInterval);
+
+  gameState = "playing";
+
+  // UI
+  buildDrinkButtons();
+  selectDrink(null);
+  updateHud();
+  updateOrderQueue();
+  document.getElementById("hud").style.display = "flex";
+  showScreen("play");
+
+  // First customer after a short delay
+  setTimeout(spawnCustomer, 600);
+
+  // Tick every 100ms
+  tickInterval = setInterval(tick, 100);
+
+  // Spawn customers
+  const getSpawnDelay = () => Math.max(4200 - score * 90, 1800);
+  const scheduleSpawn = () => {
+    spawnInterval = setTimeout(() => {
+      spawnCustomer();
+      scheduleSpawn();
+    }, getSpawnDelay());
+  };
+  scheduleSpawn();
+}
+
+function endGame() {
+  gameState = "gameover";
+  clearInterval(tickInterval);
+  clearTimeout(spawnInterval);
+
+  // Clean remaining customers
+  customers.forEach(c => c.el && c.el.remove());
+  customers = [];
+
+  document.getElementById("final-score").textContent = score;
+  const rank = score >= 200 ? "Master Barista! ☕✨"
+             : score >= 100 ? "Great service! 🌟"
+             : score >= 50  ? "Good effort! ☕"
+             :                "Keep practicing! 💪";
+  document.getElementById("score-rank").textContent = rank;
+  document.getElementById("hud").style.display = "none";
+  showScreen("over");
+}
+</script>
+</body>
+</html>
